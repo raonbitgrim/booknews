@@ -919,6 +919,8 @@
 
       var STORAGE_KEY = 'gearflow_nangman_v3';
       var GAS_URL_KEY = 'gearflow_gas_webapp_url';
+      // 팀 공용 Google Apps Script 웹 앱 URL을 아래 따옴표 안에 붙여넣으세요.
+      var DEFAULT_GAS_URL = '';
       var CATEGORIES = ['카메라/렌즈', '오디오/마이크', '스위처/송출', '조명/삼각대', '배터리/미디어', '케이블/기타'];
       var OWNERS = ['스튜디오', '개인', '렌탈'];
       var CONDITIONS = ['정상', '점검 필요', '수리 중'];
@@ -958,9 +960,10 @@
 
       function loadGasUrl() {
         try {
-          state.cloud.url = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+          var saved = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+          state.cloud.url = saved || DEFAULT_GAS_URL;
         } catch (e) {
-          state.cloud.url = '';
+          state.cloud.url = DEFAULT_GAS_URL;
         }
         updateSyncBadge(!!state.cloud.url, state.cloud.url ? '구글 시트 연결됨' : '구글 시트 미연결');
       }
