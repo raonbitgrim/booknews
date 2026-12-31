@@ -1,0 +1,2508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>스튜디오 낭만 장비 통합 관리</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --kyobo-green: #4DAC27;
+      --kyobo-green-dark: #3B8A1D;
+      --kyobo-green-tint: #EDF7E8;
+      --kyobo-navy: #2C307B;
+      --kyobo-navy-dark: #20235D;
+      --kyobo-navy-tint: #EEF0F8;
+      --rental-amber: #E67700;
+      --rental-amber-tint: #FFF4E6;
+      --danger: #D9383A;
+      --danger-tint: #FEECEC;
+      --bg: #F7F7F7;
+      --surface: #FFFFFF;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --text: #111111;
+      --text-muted: #5F6672;
+      --text-subtle: #8B93A1;
+      --shadow-sm: 0 1px 2px rgba(17, 17, 17, 0.05);
+      --shadow-md: 0 6px 20px rgba(17, 17, 17, 0.08);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --header-h: 64px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--header-h);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 20px;
+      transition: background 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+    .menu-btn:hover {
+      background: var(--bg);
+      border-color: var(--border-strong);
+    }
+    .brand-wrap {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      min-width: 0;
+    }
+    .brand-wrap:hover { opacity: 0.82; }
+    .brand-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+      flex-shrink: 0;
+    }
+    .brand-logo-img {
+      height: 26px;
+      width: auto;
+      display: block;
+      object-fit: contain;
+      object-position: left center;
+      flex-shrink: 0;
+    }
+    .brand-fallback {
+      display: none;
+      align-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--kyobo-navy);
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .brand-subtitle {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .drawer-header .brand-wrap {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+    .drawer-header .brand-subtitle {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .page-badge {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--kyobo-navy);
+      background: var(--kyobo-navy-tint);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-left: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (min-width: 768px) {
+      .topbar { padding: 0 24px; }
+      .page-badge { display: inline-flex; }
+    }
+
+    /* Drawer Sidebar */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.45);
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 280px;
+      max-width: 84vw;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      z-index: 70;
+      transform: translateX(-100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .drawer-close:hover { background: var(--bg); color: var(--text); }
+    .drawer-nav {
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-item {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .nav-item:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--kyobo-green-tint);
+      color: var(--kyobo-green-dark);
+      font-weight: 700;
+    }
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-count {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--text-muted);
+    }
+    .nav-item.active .nav-count {
+      background: var(--surface);
+      color: var(--kyobo-green-dark);
+    }
+    .drawer-footer {
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #FAFAFA;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+    @media (min-width: 768px) {
+      .container { padding: 24px 24px 80px; }
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .section-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--bg); }
+    .btn:active { transform: translateY(1px); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-primary {
+      background: var(--kyobo-green);
+      border-color: var(--kyobo-green);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--kyobo-green-dark);
+      border-color: var(--kyobo-green-dark);
+    }
+    .btn-navy {
+      background: var(--kyobo-navy);
+      border-color: var(--kyobo-navy);
+      color: #fff;
+    }
+    .btn-navy:hover { background: var(--kyobo-navy-dark); }
+    .btn-danger {
+      background: var(--danger-tint);
+      border-color: #F8C4C5;
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: #FCDADA; }
+    .btn-icon {
+      padding: 6px 8px;
+      min-width: 32px;
+    }
+    .hide-mobile { display: none; }
+    @media (min-width: 640px) { .hide-mobile { display: inline-flex; } }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F1F3F5;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sync-badge.online {
+      background: var(--kyobo-green-tint);
+      color: var(--kyobo-green-dark);
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #9CA3AF;
+    }
+    .sync-badge.online .sync-dot {
+      background: var(--kyobo-green);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 900px) {
+      .grid-kpi { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    .kpi-value.green { color: var(--kyobo-green-dark); }
+    .kpi-value.navy { color: var(--kyobo-navy); }
+    .kpi-value.amber { color: var(--rental-amber); }
+    .kpi-value.red { color: var(--danger); }
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    .project-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 960px) {
+      .project-layout { grid-template-columns: 320px 1fr; align-items: start; }
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-studio { background: var(--kyobo-navy-tint); color: var(--kyobo-navy); }
+    .badge-personal { background: var(--kyobo-green-tint); color: var(--kyobo-green-dark); }
+    .badge-rental { background: var(--rental-amber-tint); color: var(--rental-amber); }
+    .badge-ok { background: var(--kyobo-green-tint); color: var(--kyobo-green-dark); }
+    .badge-warn { background: var(--rental-amber-tint); color: var(--rental-amber); }
+    .badge-danger { background: var(--danger-tint); color: var(--danger); }
+    .badge-neutral { background: #F1F3F5; color: var(--text-muted); }
+
+    /* Forms & Inputs */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--kyobo-green);
+      box-shadow: 0 0 0 3px rgba(77, 172, 39, 0.15);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 600px) {
+      .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* Tables & Lists */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    th {
+      background: #FAFAFA;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #FCFCFC; }
+
+    .gear-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #F3F4F6;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-subtle);
+    }
+    .gear-name-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+    }
+    .gear-name-btn:hover { color: var(--kyobo-navy); text-decoration: underline; }
+    .sn-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #F3F4F6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .list-row.clickable { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .list-row.clickable:hover { border-color: var(--border-strong); background: #FAFAFA; }
+    .list-row.active {
+      border-color: var(--kyobo-green);
+      background: var(--kyobo-green-tint);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #ECEEF1;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--kyobo-green);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .progress-fill.navy { background: var(--kyobo-navy); }
+
+    /* Custom Checkbox */
+    .check-box {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--kyobo-green);
+      cursor: pointer;
+    }
+
+    /* Calendar */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      border-top: 1px solid var(--border);
+      border-left: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .cal-head {
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: #FAFAFA;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .cal-cell {
+      min-height: 92px;
+      padding: 6px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    @media (max-width: 640px) {
+      .cal-cell { min-height: 68px; padding: 4px; }
+    }
+    .cal-cell.other { background: #FAFAFA; opacity: 0.55; }
+    .cal-cell.today { background: var(--kyobo-green-tint); }
+    .cal-day {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .cal-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .cal-pill.shoot { background: var(--kyobo-navy-tint); color: var(--kyobo-navy); }
+    .cal-pill.rental { background: var(--rental-amber-tint); color: var(--rental-amber); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.5);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal.wide { max-width: 720px; }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #FAFAFA;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .toast {
+      background: #1F2937;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      animation: fadeInUp 0.2s ease;
+    }
+    .toast.success { background: var(--kyobo-green-dark); }
+    .toast.error { background: var(--danger); }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Error Banner */
+    .error-banner {
+      display: none;
+      background: var(--danger-tint);
+      color: var(--danger);
+      border: 1px solid #F8C4C5;
+      padding: 12px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 12px 16px 0;
+      border-radius: var(--radius-sm);
+    }
+
+    .photo-upload-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FAFAFA;
+    }
+    .photo-preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-subtle);
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .tab-pills {
+      display: inline-flex;
+      background: #ECEEF1;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      gap: 3px;
+    }
+    .tab-pill {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .tab-pill.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    @media print {
+      .topbar, .drawer, .drawer-backdrop, .no-print, .toast-wrap, .modal-backdrop { display: none !important; }
+      body { background: #fff !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { border: 1px solid #ddd; box-shadow: none; }
+      .project-layout { grid-template-columns: 1fr !important; }
+      .project-sidebar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Error Banner -->
+  <div id="errorBanner" class="error-banner"></div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="menu-btn" id="openDrawerBtn" aria-label="메뉴 열기" title="메뉴 열기">☰</button>
+      <div class="brand-wrap" data-go-dashboard="true" title="대시보드로 이동">
+        <img
+          src="data:image/png;base64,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"
+          alt="교보문고 로고"
+          class="brand-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+        />
+        <span class="brand-fallback">교보문고</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-subtitle">스튜디오 낭만 장비 통합관리</span>
+      </div>
+      <span class="page-badge" id="currentPageBadge">대시보드</span>
+    </div>
+    <div class="topbar-right no-print">
+      <button type="button" class="sync-badge hide-mobile" id="syncStatusBadge" title="구글 시트 동기화 설정 열기" style="border:none;cursor:pointer;font-family:inherit;">
+        <span class="sync-dot"></span>
+        <span id="syncStatusText">구글 시트 미연결</span>
+      </button>
+      <button type="button" class="btn btn-sm hide-mobile" id="exportJsonBtn">백업 저장</button>
+      <button type="button" class="btn btn-sm hide-mobile" id="importJsonBtn">백업 불러오기</button>
+      <button type="button" class="btn btn-sm btn-navy" id="printBtn">인쇄 / PDF</button>
+    </div>
+  </header>
+
+  <!-- Hidden File Input for JSON Restore -->
+  <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+
+  <!-- Left Slide-Out Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="주 메뉴">
+    <div class="drawer-header">
+      <div class="brand-wrap" data-go-dashboard="true" title="대시보드로 이동">
+        <img
+          src="data:image/png;base64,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"
+          alt="교보문고 로고"
+          class="brand-logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
+        />
+        <span class="brand-fallback">교보문고</span>
+        <span class="brand-subtitle">스튜디오 낭만 장비 통합 관리</span>
+      </div>
+      <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="메뉴 닫기">×</button>
+    </div>
+    <nav class="drawer-nav" id="drawerNav">
+      <button type="button" class="nav-item active" data-tab="dashboard">
+        <span class="nav-item-left"><span>📊</span><span>대시보드</span></span>
+      </button>
+      <button type="button" class="nav-item" data-tab="gear">
+        <span class="nav-item-left"><span>🎥</span><span>장비 자산 관리</span></span>
+        <span class="nav-count" id="navGearCount">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="projects">
+        <span class="nav-item-left"><span>📋</span><span>촬영별 패킹 리스트</span></span>
+        <span class="nav-count" id="navProjectCount">0</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="calendar">
+        <span class="nav-item-left"><span>📅</span><span>반출 캘린더 & 내역</span></span>
+      </button>
+      <button type="button" class="nav-item" data-tab="presets">
+        <span class="nav-item-left"><span>🧩</span><span>프리셋 관리</span></span>
+        <span class="nav-count" id="navPresetCount">0</span>
+      </button>
+    </nav>
+    <div class="drawer-footer">
+      <button type="button" class="btn btn-sm btn-primary" id="drawerSyncBtn">구글 시트 연동 설정</button>
+      <button type="button" class="btn btn-sm" id="drawerExportBtn">JSON 백업 저장</button>
+      <button type="button" class="btn btn-sm" id="drawerImportBtn">JSON 백업 불러오기</button>
+      <button type="button" class="btn btn-sm btn-danger" id="resetSampleBtn">샘플 데이터로 초기화</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="container" id="mainContent"></main>
+
+  <!-- Reusable Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalDialog" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle"></h3>
+        <button type="button" class="drawer-close" id="modalCloseBtn" aria-label="닫기">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'gearflow_nangman_v3';
+      var GAS_URL_KEY = 'gearflow_gas_webapp_url';
+      var CATEGORIES = ['카메라/렌즈', '오디오/마이크', '스위처/송출', '조명/삼각대', '배터리/미디어', '케이블/기타'];
+      var OWNERS = ['스튜디오', '개인', '렌탈'];
+      var CONDITIONS = ['정상', '점검 필요', '수리 중'];
+      var LOCATIONS = ['스튜디오 낭만', '오디세이 홀', '상암 사무실', '파주 본사 사무실', '렌탈 스튜디오'];
+
+      var TAB_LABELS = {
+        dashboard: '대시보드',
+        gear: '장비 자산 관리',
+        projects: '촬영별 패킹 리스트',
+        calendar: '반출 캘린더 & 내역',
+        presets: '프리셋 관리'
+      };
+
+      var state = {
+        activeTab: 'dashboard',
+        selectedProjectId: null,
+        gearFilter: { q: '', owner: '전체', category: '전체' },
+        calendarView: 'month',
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth(),
+        logFilterQ: '',
+        data: null,
+        cloud: {
+          url: '',
+          syncing: false,
+          saveTimer: null
+        }
+      };
+
+      function updateSyncBadge(online, text) {
+        var badge = document.getElementById('syncStatusBadge');
+        var label = document.getElementById('syncStatusText');
+        if (!badge || !label) return;
+        badge.classList.toggle('online', !!online);
+        label.textContent = text || (online ? '구글 시트 연결됨' : '구글 시트 미연결');
+      }
+
+      function loadGasUrl() {
+        try {
+          state.cloud.url = (localStorage.getItem(GAS_URL_KEY) || '').trim();
+        } catch (e) {
+          state.cloud.url = '';
+        }
+        updateSyncBadge(!!state.cloud.url, state.cloud.url ? '구글 시트 연결됨' : '구글 시트 미연결');
+      }
+
+      function pullFromSheet(showToast) {
+        if (!state.cloud.url) {
+          if (showToast) toast('먼저 구글 시트 웹 앱 URL을 설정해 주세요.', 'error');
+          return Promise.resolve(false);
+        }
+        updateSyncBadge(true, '불러오는 중...');
+        var sep = state.cloud.url.indexOf('?') === -1 ? '?' : '&';
+        return fetch(state.cloud.url + sep + 't=' + Date.now(), { method: 'GET' })
+          .then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function (json) {
+            var payload = json && json.payload ? (typeof json.payload === 'string' ? JSON.parse(json.payload) : json.payload) : json;
+            if (payload && Array.isArray(payload.gear) && Array.isArray(payload.projects)) {
+              if (!Array.isArray(payload.presets)) payload.presets = [];
+              state.data = payload;
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (e) {}
+              if (state.data.projects.length > 0 && !state.data.projects.some(function (p) { return p.id === state.selectedProjectId; })) {
+                state.selectedProjectId = state.data.projects[0].id;
+              }
+              updateBadges();
+              render();
+              updateSyncBadge(true, '구글 시트 동기화됨');
+              if (showToast) toast('구글 시트에서 최신 데이터를 불러왔습니다.', 'success');
+              return true;
+            }
+            updateSyncBadge(true, '구글 시트 연결됨');
+            if (showToast) toast('시트가 비어 있습니다. 먼저 "시트에 저장"을 눌러 주세요.');
+            return false;
+          })
+          .catch(function (err) {
+            console.warn('Sheet pull failed:', err);
+            updateSyncBadge(false, '연결 실패 (로컬)');
+            if (showToast) toast('불러오기 실패: URL과 배포 권한(모든 사용자)을 확인하세요.', 'error');
+            return false;
+          });
+      }
+
+      function pushToSheet(showToast) {
+        if (!state.cloud.url) {
+          if (showToast) toast('먼저 구글 시트 웹 앱 URL을 설정해 주세요.', 'error');
+          return Promise.resolve(false);
+        }
+        updateSyncBadge(true, '저장 중...');
+        // Apps Script의 POST 리다이렉트 CORS 차단을 우회하기 위해 no-cors + text/plain 사용
+        return fetch(state.cloud.url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            payload: JSON.stringify(state.data),
+            updatedAt: new Date().toISOString()
+          })
+        })
+          .then(function () {
+            updateSyncBadge(true, '구글 시트 저장됨');
+            if (showToast) toast('구글 시트로 저장 요청을 보냈습니다. 시트 A1·B1 셀을 확인해 주세요.', 'success');
+            return true;
+          })
+          .catch(function (err) {
+            console.warn('Sheet push failed:', err);
+            updateSyncBadge(false, '저장 실패 (로컬)');
+            if (showToast) toast('저장 실패: 네트워크 상태나 웹 앱 URL(/exec)을 확인하세요.', 'error');
+            return false;
+          });
+      }
+
+      function openSheetSyncModal() {
+        var html = ''
+          + '<div class="field" style="margin-bottom:12px;">'
+          + '  <label>Google Apps Script 웹 앱 URL</label>'
+          + '  <input type="url" class="input" id="mGasUrl" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(state.cloud.url) + '" />'
+          + '  <div style="font-size:12px;color:var(--text-muted);margin-top:6px;line-height:1.5;">'
+          + '    연결하면 팀원이 같은 URL을 입력해 데이터를 공유할 수 있습니다. (데이터 변경 시 1초 뒤 자동 저장)'
+          + '  </div>'
+          + '</div>'
+          + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">'
+          + '  <button type="button" class="btn btn-sm" id="mGasPullBtn">시트에서 불러오기</button>'
+          + '  <button type="button" class="btn btn-sm btn-navy" id="mGasPushBtn">현재 데이터 시트에 저장</button>'
+          + '  <button type="button" class="btn btn-sm btn-danger" id="mGasClearBtn">연결 해제</button>'
+          + '</div>';
+
+        openModal(
+          'Google Sheets 실시간 연동 설정',
+          html,
+          false,
+          '<button type="button" class="btn" id="mGasCancel">닫기</button>'
+          + '<button type="button" class="btn btn-primary" id="mGasSave">URL 저장</button>'
+        );
+
+        document.getElementById('mGasCancel').addEventListener('click', closeModal);
+        document.getElementById('mGasSave').addEventListener('click', function () {
+          var val = document.getElementById('mGasUrl').value.trim();
+          state.cloud.url = val;
+          try {
+            if (val) localStorage.setItem(GAS_URL_KEY, val);
+            else localStorage.removeItem(GAS_URL_KEY);
+          } catch (e) {}
+          updateSyncBadge(!!val, val ? '구글 시트 연결됨' : '구글 시트 미연결');
+          toast(val ? '웹 앱 URL을 저장했습니다.' : '연결을 해제했습니다.', 'success');
+        });
+        document.getElementById('mGasPullBtn').addEventListener('click', function () {
+          var val = document.getElementById('mGasUrl').value.trim();
+          if (val) { state.cloud.url = val; localStorage.setItem(GAS_URL_KEY, val); }
+          pullFromSheet(true);
+        });
+        document.getElementById('mGasPushBtn').addEventListener('click', function () {
+          var val = document.getElementById('mGasUrl').value.trim();
+          if (val) { state.cloud.url = val; localStorage.setItem(GAS_URL_KEY, val); }
+          pushToSheet(true);
+        });
+        document.getElementById('mGasClearBtn').addEventListener('click', function () {
+          state.cloud.url = '';
+          localStorage.removeItem(GAS_URL_KEY);
+          document.getElementById('mGasUrl').value = '';
+          updateSyncBadge(false, '구글 시트 미연결');
+          toast('구글 시트 연결을 해제했습니다.');
+        });
+      }
+
+      function showErrorBanner(msg) {
+        var el = document.getElementById('errorBanner');
+        if (!el) return;
+        el.textContent = '오류 발생: ' + msg;
+        el.style.display = 'block';
+      }
+
+      window.addEventListener('error', function (e) {
+        showErrorBanner(e.message || '알 수 없는 스크립트 오류');
+      });
+
+      function uid(prefix) {
+        return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+      }
+
+      function esc(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function todayStr(offsetDays) {
+        var d = new Date();
+        if (offsetDays) d.setDate(d.getDate() + offsetDays);
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function defaultData() {
+        return {
+          gear: [
+            { id: 'g1', name: 'Sony FX3 시네마 카메라', serialNumber: 'SN-FX3-24011', photoDataUrl: '', category: '카메라/렌즈', owner: '스튜디오', qty: 2, condition: '정상', memo: '메인 A/B캠, 탑핸들 포함', rentalVendor: '', rentalReturnDate: '', rentalCost: '' },
+            { id: 'g2', name: 'ATEM Mini Extreme ISO', serialNumber: 'BMD-ATEM-8821', photoDataUrl: '', category: '스위처/송출', owner: '스튜디오', qty: 1, condition: '정상', memo: '라이브 스위처, 전원 어댑터 필수', rentalVendor: '', rentalReturnDate: '', rentalCost: '' },
+            { id: 'g3', name: 'Rode Wireless PRO', serialNumber: 'RW-PRO-99104', photoDataUrl: '', category: '오디오/마이크', owner: '스튜디오', qty: 2, condition: '정상', memo: '송신기 2 + 수신기 1, 라발리에 점검', rentalVendor: '', rentalReturnDate: '', rentalCost: '' },
+            { id: 'g4', name: 'Ricoh GR IIIx / GR4', serialNumber: 'RC-GR-55201', photoDataUrl: '', category: '카메라/렌즈', owner: '개인', qty: 1, condition: '정상', memo: '현장 스케치 및 스냅용', rentalVendor: '', rentalReturnDate: '', rentalCost: '' },
+            { id: 'g5', name: 'Ulanzi 카본 여행용 삼각대', serialNumber: 'UL-TB-1029', photoDataUrl: '', category: '조명/삼각대', owner: '개인', qty: 1, condition: '정상', memo: '기동성 촬영용', rentalVendor: '', rentalReturnDate: '', rentalCost: '' },
+            { id: 'g6', name: 'Aputure 300d II LED 조명', serialNumber: 'AP-300D-771', photoDataUrl: '', category: '조명/삼각대', owner: '렌탈', qty: 1, condition: '점검 필요', memo: '소프트박스 돔 포함', rentalVendor: '상암씨네렌탈', rentalReturnDate: todayStr(2), rentalCost: '110,000원' },
+            { id: 'g7', name: 'HDMI 광케이블 30m', serialNumber: 'CB-HDMI-030A', photoDataUrl: '', category: '케이블/기타', owner: '스튜디오', qty: 3, condition: '정상', memo: '릴 감김 상태 확인', rentalVendor: '', rentalReturnDate: '', rentalCost: '' },
+            { id: 'g8', name: 'V-Mount 배터리 150Wh', serialNumber: 'VM-150-4402', photoDataUrl: '', category: '배터리/미디어', owner: '스튜디오', qty: 4, condition: '정상', memo: '출고 전 완충 체크', rentalVendor: '', rentalReturnDate: '', rentalCost: '' }
+          ],
+          projects: [
+            {
+              id: 'p1',
+              title: '교보 북토크 멀티캠 라이브',
+              location: '오디세이 홀',
+              startDate: todayStr(0),
+              endDate: todayStr(1),
+              manager: '낭만팀',
+              memo: '유튜브 동시 송출 4캠 세팅',
+              items: [
+                { gearId: 'g1', qty: 2, packed: true, returned: false },
+                { gearId: 'g2', qty: 1, packed: true, returned: false },
+                { gearId: 'g3', qty: 1, packed: false, returned: false },
+                { gearId: 'g7', qty: 2, packed: false, returned: false },
+                { gearId: 'g8', qty: 2, packed: true, returned: false }
+              ]
+            },
+            {
+              id: 'p2',
+              title: '저자 인터뷰 스튜디오 촬영',
+              location: '스튜디오 낭만',
+              startDate: todayStr(3),
+              endDate: todayStr(3),
+              manager: '김PD',
+              memo: '조명 키라이트 세팅 필요',
+              items: [
+                { gearId: 'g1', qty: 1, packed: false, returned: false },
+                { gearId: 'g3', qty: 1, packed: false, returned: false },
+                { gearId: 'g6', qty: 1, packed: false, returned: false }
+              ]
+            }
+          ],
+          presets: [
+            {
+              id: 'pr1',
+              name: '라이브 행사 / 4캠 송출 세팅',
+              description: '북토크·컨퍼런스 멀티캠 라이브 기본 구성',
+              items: [
+                { gearId: 'g1', qty: 2 },
+                { gearId: 'g2', qty: 1 },
+                { gearId: 'g3', qty: 1 },
+                { gearId: 'g7', qty: 2 },
+                { gearId: 'g8', qty: 2 }
+              ]
+            },
+            {
+              id: 'pr2',
+              name: '인터뷰 / 스튜디오 촬영',
+              description: '1인 인터뷰 및 토크쇼 기본 세팅',
+              items: [
+                { gearId: 'g1', qty: 1 },
+                { gearId: 'g3', qty: 1 },
+                { gearId: 'g6', qty: 1 }
+              ]
+            },
+            {
+              id: 'pr3',
+              name: '개인 스냅 / 기동성 촬영',
+              description: '외부 현장 스케치 및 경량 스냅 구성',
+              items: [
+                { gearId: 'g4', qty: 1 },
+                { gearId: 'g5', qty: 1 }
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadData() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.gear) && Array.isArray(parsed.projects)) {
+              if (!Array.isArray(parsed.presets)) parsed.presets = defaultData().presets;
+              state.data = parsed;
+            }
+          }
+        } catch (e) {
+          console.warn('localStorage load failed:', e);
+        }
+        if (!state.data) {
+          state.data = defaultData();
+          saveData();
+        }
+        if (!state.selectedProjectId && state.data.projects.length > 0) {
+          state.selectedProjectId = state.data.projects[0].id;
+        }
+      }
+
+      function saveData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        } catch (e) {
+          toast('저장 공간이 부족합니다. 사진 크기를 줄여주세요.', 'error');
+        }
+        updateBadges();
+
+        // 구글 시트 자동 동기화 (변경 시 1초 디바운스 저장)
+        if (state.cloud.url) {
+          if (state.cloud.saveTimer) clearTimeout(state.cloud.saveTimer);
+          state.cloud.saveTimer = setTimeout(function () {
+            pushToSheet(false);
+          }, 1000);
+        }
+      }
+
+      /* UI & Helper Functions */
+      function toast(msg, type) {
+        var wrap = document.getElementById('toastWrap');
+        if (!wrap) return;
+        var el = document.createElement('div');
+        el.className = 'toast' + (type ? ' ' + type : '');
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s';
+          setTimeout(function () { el.remove(); }, 250);
+        }, 2600);
+      }
+
+      function openDrawer() {
+        var d = document.getElementById('drawer');
+        var b = document.getElementById('drawerBackdrop');
+        if (d) d.classList.add('open');
+        if (b) b.classList.add('open');
+      }
+
+      function closeDrawer() {
+        var d = document.getElementById('drawer');
+        var b = document.getElementById('drawerBackdrop');
+        if (d) d.classList.remove('open');
+        if (b) b.classList.remove('open');
+      }
+
+      function openModal(title, bodyHtml, wide, footerHtml) {
+        var backdrop = document.getElementById('modalBackdrop');
+        var dialog = document.getElementById('modalDialog');
+        var titleEl = document.getElementById('modalTitle');
+        var bodyEl = document.getElementById('modalBody');
+        var footerEl = document.getElementById('modalFooter');
+        if (!backdrop || !dialog) return;
+
+        titleEl.textContent = title || '';
+        bodyEl.innerHTML = bodyHtml || '';
+        dialog.classList.toggle('wide', !!wide);
+
+        if (footerHtml) {
+          footerEl.innerHTML = footerHtml;
+          footerEl.style.display = 'flex';
+        } else {
+          footerEl.innerHTML = '';
+          footerEl.style.display = 'none';
+        }
+        backdrop.classList.add('open');
+      }
+
+      function closeModal() {
+        var backdrop = document.getElementById('modalBackdrop');
+        if (backdrop) backdrop.classList.remove('open');
+      }
+
+      function updateBadges() {
+        if (!state.data) return;
+        var gEl = document.getElementById('navGearCount');
+        var pEl = document.getElementById('navProjectCount');
+        var prEl = document.getElementById('navPresetCount');
+        if (gEl) gEl.textContent = state.data.gear.length;
+        if (pEl) pEl.textContent = state.data.projects.length;
+        if (prEl) prEl.textContent = (state.data.presets || []).length;
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        closeDrawer();
+        var badge = document.getElementById('currentPageBadge');
+        if (badge) badge.textContent = TAB_LABELS[tab] || tab;
+        document.querySelectorAll('#drawerNav .nav-item').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function render() {
+        var main = document.getElementById('mainContent');
+        if (!main || !state.data) return;
+        if (state.activeTab === 'dashboard') renderDashboard(main);
+        else if (state.activeTab === 'gear') renderGear(main);
+        else if (state.activeTab === 'projects') renderProjects(main);
+        else if (state.activeTab === 'calendar') renderCalendar(main);
+        else if (state.activeTab === 'presets') renderPresets(main);
+      }
+
+      function gearThumb(g) {
+        if (g && g.photoDataUrl) {
+          return '<img class="thumb" src="' + esc(g.photoDataUrl) + '" alt="' + esc(g.name) + '" />';
+        }
+        var icon = '📦';
+        if (g && g.category === '카메라/렌즈') icon = '📷';
+        else if (g && g.category === '오디오/마이크') icon = '🎙️';
+        else if (g && g.category === '스위처/송출') icon = '🎛️';
+        else if (g && g.category === '조명/삼각대') icon = '💡';
+        else if (g && g.category === '배터리/미디어') icon = '🔋';
+        else if (g && g.category === '케이블/기타') icon = '🔌';
+        return '<div class="thumb" aria-hidden="true">' + icon + '</div>';
+      }
+
+      function ownerBadge(owner) {
+        if (owner === '스튜디오') return '<span class="badge badge-studio">스튜디오</span>';
+        if (owner === '개인') return '<span class="badge badge-personal">개인</span>';
+        if (owner === '렌탈') return '<span class="badge badge-rental">렌탈</span>';
+        return '<span class="badge badge-neutral">' + esc(owner || '-') + '</span>';
+      }
+
+      function condBadge(cond) {
+        if (cond === '정상') return '<span class="badge badge-ok">정상</span>';
+        if (cond === '점검 필요') return '<span class="badge badge-warn">점검 필요</span>';
+        if (cond === '수리 중') return '<span class="badge badge-danger">수리 중</span>';
+        return '<span class="badge badge-neutral">' + esc(cond || '-') + '</span>';
+      }
+
+      function getGearConflicts(projectId, gearId) {
+        var cur = state.data.projects.find(function (p) { return p.id === projectId; });
+        if (!cur) return [];
+        return state.data.projects.filter(function (p) {
+          if (p.id === projectId) return false;
+          if (!p.items.some(function (i) { return i.gearId === gearId; })) return false;
+          return cur.startDate <= p.endDate && p.startDate <= cur.endDate;
+        });
+      }
+
+      function compressImage(file, cb) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var max = 400;
+            var w = img.width;
+            var h = img.height;
+            if (w > max || h > max) {
+              if (w > h) { h = Math.round(h * max / w); w = max; }
+              else { w = Math.round(w * max / h); h = max; }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            cb(canvas.toDataURL('image/jpeg', 0.75));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* 1. Dashboard */
+      function renderDashboard(main) {
+        var totalGear = state.data.gear.length;
+        var totalQty = state.data.gear.reduce(function (s, g) { return s + (Number(g.qty) || 1); }, 0);
+        var issueGear = state.data.gear.filter(function (g) { return g.condition !== '정상'; });
+        var outCount = 0;
+        state.data.projects.forEach(function (p) {
+          p.items.forEach(function (i) {
+            if (i.packed && !i.returned) outCount += (Number(i.qty) || 1);
+          });
+        });
+        var rentals = state.data.gear.filter(function (g) { return g.owner === '렌탈'; });
+        var today = todayStr(0);
+        var upcoming = state.data.projects
+          .filter(function (p) { return p.endDate >= today; })
+          .sort(function (a, b) { return a.startDate.localeCompare(b.startDate); });
+
+        var html = ''
+          + '<div class="section-head">'
+          + '  <div><h1 class="section-title">대시보드</h1><p class="section-desc">스튜디오·개인·렌탈 장비 현황과 촬영 반출 일정을 한눈에 확인하세요.</p></div>'
+          + '  <div style="display:flex;gap:8px;flex-wrap:wrap;">'
+          + '    <button type="button" class="btn btn-primary" id="dashNewProject">+ 새 촬영 프로젝트</button>'
+          + '    <button type="button" class="btn" id="dashNewGear">+ 장비 등록</button>'
+          + '  </div>'
+          + '</div>'
+          + '<div class="grid-kpi">'
+          + '  <div class="card"><div class="kpi-label">총 등록 장비</div><div class="kpi-value navy">' + totalGear + '</div><div class="kpi-sub">총 수량 ' + totalQty + '개</div></div>'
+          + '  <div class="card"><div class="kpi-label">현재 반출 중</div><div class="kpi-value green">' + outCount + '</div><div class="kpi-sub">패킹 완료 · 미회수 수량</div></div>'
+          + '  <div class="card"><div class="kpi-label">점검 / 수리 필요</div><div class="kpi-value red">' + issueGear.length + '</div><div class="kpi-sub">상태 확인 권장 장비</div></div>'
+          + '  <div class="card"><div class="kpi-label">렌탈 장비</div><div class="kpi-value amber">' + rentals.length + '</div><div class="kpi-sub">반납 일정 관리 대상</div></div>'
+          + '</div>'
+          + '<div class="grid-2">'
+          + '  <div class="card">'
+          + '    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+          + '      <h2 style="margin:0;font-size:16px;font-weight:800;">다가오는 촬영 일정</h2>'
+          + '      <button type="button" class="btn btn-sm" id="dashGoProjects">전체 보기</button>'
+          + '    </div>';
+
+        if (upcoming.length === 0) {
+          html += '<div class="empty-state">예정된 촬영 일정이 없습니다.</div>';
+        } else {
+          html += '<div class="list-stack">';
+          upcoming.slice(0, 5).forEach(function (p) {
+            var total = p.items.length;
+            var packed = p.items.filter(function (i) { return i.packed; }).length;
+            var pct = total ? Math.round((packed / total) * 100) : 0;
+            html += '<div class="list-row clickable" data-open-proj="' + esc(p.id) + '">'
+              + '  <div style="min-width:0;flex:1;">'
+              + '    <div style="font-weight:700;font-size:14px;">' + esc(p.title) + '</div>'
+              + '    <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">' + esc(p.startDate) + ' ~ ' + esc(p.endDate) + ' · ' + esc(p.location || '장소 미지정') + '</div>'
+              + '    <div class="progress-track" style="margin-top:8px;"><div class="progress-fill" style="width:' + pct + '%;"></div></div>'
+              + '  </div>'
+              + '  <span class="badge badge-studio">' + packed + '/' + total + '</span>'
+              + '</div>';
+          });
+          html += '</div>';
+        }
+
+        html += '  </div>'
+          + '  <div class="card">'
+          + '    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">'
+          + '      <h2 style="margin:0;font-size:16px;font-weight:800;">렌탈 반납 & 점검 알림</h2>'
+          + '      <button type="button" class="btn btn-sm" id="dashGoGear">장비 관리</button>'
+          + '    </div>';
+
+        var alerts = [];
+        rentals.forEach(function (r) {
+          alerts.push({ kind: 'rental', gear: r, text: '반납 예정일: ' + (r.rentalReturnDate || '미지정') + (r.rentalVendor ? ' (' + r.rentalVendor + ')' : '') });
+        });
+        issueGear.forEach(function (g) {
+          alerts.push({ kind: 'issue', gear: g, text: '상태: ' + g.condition + (g.memo ? ' · ' + g.memo : '') });
+        });
+
+        if (alerts.length === 0) {
+          html += '<div class="empty-state">현재 알림이 없습니다. 모든 장비가 정상 상태입니다.</div>';
+        } else {
+          html += '<div class="list-stack">';
+          alerts.slice(0, 6).forEach(function (a) {
+            html += '<div class="list-row clickable" data-open-gear="' + esc(a.gear.id) + '">'
+              + '  <div class="gear-cell" style="min-width:0;">'
+              + gearThumb(a.gear)
+              + '    <div style="min-width:0;">'
+              + '      <div style="font-weight:700;font-size:13px;">' + esc(a.gear.name) + '</div>'
+              + '      <div style="font-size:12px;color:var(--text-muted);">' + esc(a.text) + '</div>'
+              + '    </div>'
+              + '  </div>'
+              + (a.kind === 'rental' ? '<span class="badge badge-rental">렌탈</span>' : condBadge(a.gear.condition))
+              + '</div>';
+          });
+          html += '</div>';
+        }
+        html += '  </div></div>';
+
+        main.innerHTML = html;
+
+        document.getElementById('dashNewProject').addEventListener('click', function () { openProjectModal(null); });
+        document.getElementById('dashNewGear').addEventListener('click', function () { openGearModal(null); });
+        document.getElementById('dashGoProjects').addEventListener('click', function () { switchTab('projects'); });
+        document.getElementById('dashGoGear').addEventListener('click', function () { switchTab('gear'); });
+        main.querySelectorAll('[data-open-proj]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            state.selectedProjectId = el.getAttribute('data-open-proj');
+            switchTab('projects');
+          });
+        });
+        main.querySelectorAll('[data-open-gear]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            openGearHistoryModal(el.getAttribute('data-open-gear'));
+          });
+        });
+      }
+
+      /* 2. Gear Inventory */
+      function renderGear(main) {
+        var f = state.gearFilter;
+        var filtered = state.data.gear.filter(function (g) {
+          if (f.owner !== '전체' && g.owner !== f.owner) return false;
+          if (f.category !== '전체' && g.category !== f.category) return false;
+          if (f.q) {
+            var q = f.q.toLowerCase();
+            var hay = [g.name, g.serialNumber, g.category, g.owner, g.memo, g.rentalVendor].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        var html = ''
+          + '<div class="section-head">'
+          + '  <div><h1 class="section-title">장비 자산 관리</h1><p class="section-desc">장비명을 클릭하면 과거·예정 반출 이력을 확인할 수 있습니다.</p></div>'
+          + '  <button type="button" class="btn btn-primary" id="addGearBtn">+ 새 장비 등록</button>'
+          + '</div>'
+          + '<div class="card" style="margin-bottom:16px;">'
+          + '  <div class="toolbar" style="margin-bottom:0;">'
+          + '    <input type="text" class="input" id="gearSearchInput" placeholder="장비명, 시리얼 번호(S/N), 대여처, 메모 검색..." value="' + esc(f.q) + '" style="flex:1;min-width:200px;" />'
+          + '    <select class="select" id="gearOwnerFilter" style="width:140px;">'
+          + '      <option value="전체">소유 전체</option>'
+          + OWNERS.map(function (o) { return '<option value="' + o + '"' + (f.owner === o ? ' selected' : '') + '>' + o + '</option>'; }).join('')
+          + '    </select>'
+          + '    <select class="select" id="gearCatFilter" style="width:160px;">'
+          + '      <option value="전체">카테고리 전체</option>'
+          + CATEGORIES.map(function (c) { return '<option value="' + c + '"' + (f.category === c ? ' selected' : '') + '>' + c + '</option>'; }).join('')
+          + '    </select>'
+          + '  </div>'
+          + '</div>'
+          + '<div class="table-wrap"><table>'
+          + '<thead><tr><th>장비</th><th>카테고리</th><th>소유</th><th>수량</th><th>상태</th><th>비고 / 렌탈 정보</th><th style="text-align:right;">관리</th></tr></thead><tbody>';
+
+        if (filtered.length === 0) {
+          html += '<tr><td colspan="7"><div class="empty-state">조건에 맞는 장비가 없습니다.</div></td></tr>';
+        } else {
+          filtered.forEach(function (g) {
+            var note = g.owner === '렌탈'
+              ? [g.rentalVendor, g.rentalReturnDate ? '반납 ' + g.rentalReturnDate : '', g.rentalCost].filter(Boolean).join(' · ')
+              : (g.memo || '-');
+            html += '<tr>'
+              + '<td><div class="gear-cell">' + gearThumb(g)
+              + '  <div><button type="button" class="gear-name-btn" data-hist="' + esc(g.id) + '">' + esc(g.name) + '</button>'
+              + (g.serialNumber ? '<div><span class="sn-tag">S/N ' + esc(g.serialNumber) + '</span></div>' : '')
+              + '  </div></div></td>'
+              + '<td>' + esc(g.category) + '</td>'
+              + '<td>' + ownerBadge(g.owner) + '</td>'
+              + '<td><strong>' + esc(g.qty) + '</strong></td>'
+              + '<td>' + condBadge(g.condition) + '</td>'
+              + '<td style="color:var(--text-muted);max-width:240px;">' + esc(note || '-') + '</td>'
+              + '<td style="text-align:right;white-space:nowrap;">'
+              + '  <button type="button" class="btn btn-sm" data-edit="' + esc(g.id) + '">수정</button> '
+              + '  <button type="button" class="btn btn-sm btn-danger" data-del="' + esc(g.id) + '">삭제</button>'
+              + '</td>'
+              + '</tr>';
+          });
+        }
+        html += '</tbody></table></div>';
+        main.innerHTML = html;
+
+        document.getElementById('addGearBtn').addEventListener('click', function () { openGearModal(null); });
+        document.getElementById('gearSearchInput').addEventListener('input', function (e) {
+          state.gearFilter.q = e.target.value;
+          renderGear(main);
+          var inp = document.getElementById('gearSearchInput');
+          inp.focus();
+          inp.setSelectionRange(inp.value.length, inp.value.length);
+        });
+        document.getElementById('gearOwnerFilter').addEventListener('change', function (e) {
+          state.gearFilter.owner = e.target.value;
+          renderGear(main);
+        });
+        document.getElementById('gearCatFilter').addEventListener('change', function (e) {
+          state.gearFilter.category = e.target.value;
+          renderGear(main);
+        });
+        main.querySelectorAll('[data-hist]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openGearHistoryModal(btn.getAttribute('data-hist')); });
+        });
+        main.querySelectorAll('[data-edit]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openGearModal(btn.getAttribute('data-edit')); });
+        });
+        main.querySelectorAll('[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-del');
+            var target = state.data.gear.find(function (x) { return x.id === id; });
+            if (!target) return;
+            openConfirmModal('장비 삭제', '"' + target.name + '" 장비를 삭제하시겠습니까? 프로젝트 패킹 리스트에서도 제외됩니다.', function () {
+              state.data.gear = state.data.gear.filter(function (x) { return x.id !== id; });
+              state.data.projects.forEach(function (p) {
+                p.items = p.items.filter(function (i) { return i.gearId !== id; });
+              });
+              state.data.presets.forEach(function (pr) {
+                pr.items = pr.items.filter(function (i) { return i.gearId !== id; });
+              });
+              saveData();
+              render();
+              toast('장비를 삭제했습니다.', 'success');
+            });
+          });
+        });
+      }
+
+      /* 3. Projects & Packing List */
+      function renderProjects(main) {
+        var projects = state.data.projects;
+        if (projects.length > 0 && !projects.some(function (p) { return p.id === state.selectedProjectId; })) {
+          state.selectedProjectId = projects[0].id;
+        }
+        var current = projects.find(function (p) { return p.id === state.selectedProjectId; }) || null;
+
+        var html = ''
+          + '<div class="section-head no-print">'
+          + '  <div><h1 class="section-title">촬영별 패킹 리스트</h1><p class="section-desc">출고 패킹·복귀 회수를 체크하고 중복 예약 경고를 확인하세요.</p></div>'
+          + '  <button type="button" class="btn btn-primary" id="newProjBtn">+ 새 촬영 프로젝트</button>'
+          + '</div>'
+          + '<div class="project-layout">'
+          + '  <div class="card project-sidebar no-print">'
+          + '    <div style="font-size:13px;font-weight:800;margin-bottom:10px;color:var(--text-muted);">프로젝트 목록 (' + projects.length + ')</div>';
+
+        if (projects.length === 0) {
+          html += '<div class="empty-state">등록된 촬영 프로젝트가 없습니다.</div>';
+        } else {
+          html += '<div class="list-stack">';
+          projects.forEach(function (p) {
+            var active = current && current.id === p.id;
+            var packed = p.items.filter(function (i) { return i.packed; }).length;
+            html += '<div class="list-row clickable' + (active ? ' active' : '') + '" data-select-proj="' + esc(p.id) + '">'
+              + '  <div style="min-width:0;flex:1;">'
+              + '    <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + esc(p.title) + '</div>'
+              + '    <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">' + esc(p.startDate) + ' · ' + esc(p.location || '장소 미지정') + '</div>'
+              + '  </div>'
+              + '  <span class="badge ' + (active ? 'badge-ok' : 'badge-neutral') + '">' + packed + '/' + p.items.length + '</span>'
+              + '</div>';
+          });
+          html += '</div>';
+        }
+        html += '  </div>';
+
+        if (!current) {
+          html += '<div class="card"><div class="empty-state">좌측에서 촬영 프로젝트를 선택하거나 새 프로젝트를 만들어 주세요.</div></div></div>';
+          main.innerHTML = html;
+          document.getElementById('newProjBtn').addEventListener('click', function () { openProjectModal(null); });
+          return;
+        }
+
+        var totalItems = current.items.length;
+        var packedCount = current.items.filter(function (i) { return i.packed; }).length;
+        var returnedCount = current.items.filter(function (i) { return i.returned; }).length;
+        var packPct = totalItems ? Math.round((packedCount / totalItems) * 100) : 0;
+        var retPct = totalItems ? Math.round((returnedCount / totalItems) * 100) : 0;
+
+        html += '<div class="card">'
+          + '  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:14px;">'
+          + '    <div>'
+          + '      <h2 style="margin:0;font-size:20px;font-weight:800;">' + esc(current.title) + '</h2>'
+          + '      <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">📅 ' + esc(current.startDate) + ' ~ ' + esc(current.endDate) + ' &nbsp;|&nbsp; 📍 ' + esc(current.location || '장소 미지정') + (current.manager ? ' &nbsp;|&nbsp; 👤 ' + esc(current.manager) : '') + '</div>'
+          + (current.memo ? '<div style="font-size:12px;color:var(--text-subtle);margin-top:4px;">메모: ' + esc(current.memo) + '</div>' : '')
+          + '    </div>'
+          + '    <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;">'
+          + '      <button type="button" class="btn btn-sm" id="editProjBtn">정보 수정</button>'
+          + '      <button type="button" class="btn btn-sm btn-danger" id="delProjBtn">삭제</button>'
+          + '    </div>'
+          + '  </div>'
+          + '  <div class="grid-2" style="margin-bottom:16px;">'
+          + '    <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#FAFAFA;">'
+          + '      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;"><span>출고 패킹</span><span style="color:var(--kyobo-green-dark);">' + packedCount + ' / ' + totalItems + ' (' + packPct + '%)</span></div>'
+          + '      <div class="progress-track"><div class="progress-fill" style="width:' + packPct + '%;"></div></div>'
+          + '    </div>'
+          + '    <div style="padding:12px;border:1px solid var(--border);border-radius:10px;background:#FAFAFA;">'
+          + '      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;"><span>복귀 회수</span><span style="color:var(--kyobo-navy);">' + returnedCount + ' / ' + totalItems + ' (' + retPct + '%)</span></div>'
+          + '      <div class="progress-track"><div class="progress-fill navy" style="width:' + retPct + '%;"></div></div>'
+          + '    </div>'
+          + '  </div>'
+          + '  <div class="toolbar no-print">'
+          + '    <button type="button" class="btn btn-primary btn-sm" id="addGearToProjBtn">+ 장비 추가</button>'
+          + '    <button type="button" class="btn btn-sm" id="importFromProjBtn">이전 프로젝트에서 가져오기</button>'
+          + '    <button type="button" class="btn btn-sm" id="loadPresetBtn">프리셋 불러오기</button>'
+          + '    <button type="button" class="btn btn-sm" id="savePresetBtn">현재 구성을 프리셋으로 저장</button>'
+          + '    <button type="button" class="btn btn-sm" id="resetChecksBtn">체크 초기화</button>'
+          + '  </div>'
+          + '  <div class="table-wrap"><table>'
+          + '    <thead><tr><th style="width:68px;text-align:center;">출고</th><th style="width:68px;text-align:center;">회수</th><th>장비</th><th>소유</th><th style="width:88px;">수량</th><th class="no-print" style="text-align:right;">삭제</th></tr></thead><tbody>';
+
+        if (current.items.length === 0) {
+          html += '<tr><td colspan="6"><div class="empty-state">아직 담긴 장비가 없습니다. <strong>+ 장비 추가</strong> 또는 <strong>프리셋 불러오기</strong>를 눌러 시작하세요.</div></td></tr>';
+        } else {
+          current.items.forEach(function (item) {
+            var g = state.data.gear.find(function (x) { return x.id === item.gearId; });
+            if (!g) return;
+            var conflicts = getGearConflicts(current.id, item.gearId);
+            html += '<tr>'
+              + '<td style="text-align:center;"><input type="checkbox" class="check-box" data-pack="' + esc(item.gearId) + '"' + (item.packed ? ' checked' : '') + ' /></td>'
+              + '<td style="text-align:center;"><input type="checkbox" class="check-box" data-ret="' + esc(item.gearId) + '"' + (item.returned ? ' checked' : '') + ' /></td>'
+              + '<td><div class="gear-cell">' + gearThumb(g)
+              + '  <div><div style="font-weight:700;' + (item.packed && item.returned ? 'text-decoration:line-through;color:var(--text-subtle);' : '') + '">' + esc(g.name) + '</div>'
+              + '  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;">'
+              + (g.serialNumber ? '<span class="sn-tag">S/N ' + esc(g.serialNumber) + '</span>' : '')
+              + (conflicts.length ? '<span class="badge badge-danger" title="중복 일정: ' + esc(conflicts.map(function (c) { return c.title; }).join(', ')) + '">중복 예약 (' + conflicts.length + ')</span>' : '')
+              + '  </div></div></div></td>'
+              + '<td>' + ownerBadge(g.owner) + '</td>'
+              + '<td><input type="number" class="input" min="1" value="' + esc(item.qty || 1) + '" data-qty="' + esc(item.gearId) + '" style="width:68px;padding:6px 8px;" /></td>'
+              + '<td class="no-print" style="text-align:right;"><button type="button" class="btn btn-sm btn-danger" data-rm-item="' + esc(item.gearId) + '">제외</button></td>'
+              + '</tr>';
+          });
+        }
+        html += '</tbody></table></div></div></div>';
+        main.innerHTML = html;
+
+        document.getElementById('newProjBtn').addEventListener('click', function () { openProjectModal(null); });
+        main.querySelectorAll('[data-select-proj]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            state.selectedProjectId = el.getAttribute('data-select-proj');
+            renderProjects(main);
+          });
+        });
+        document.getElementById('editProjBtn').addEventListener('click', function () { openProjectModal(current.id); });
+        document.getElementById('delProjBtn').addEventListener('click', function () {
+          openConfirmModal('프로젝트 삭제', '"' + current.title + '" 프로젝트를 삭제하시겠습니까?', function () {
+            state.data.projects = state.data.projects.filter(function (p) { return p.id !== current.id; });
+            state.selectedProjectId = state.data.projects.length ? state.data.projects[0].id : null;
+            saveData();
+            render();
+            toast('프로젝트를 삭제했습니다.', 'success');
+          });
+        });
+        document.getElementById('addGearToProjBtn').addEventListener('click', function () { openAddGearModal(current.id); });
+        document.getElementById('importFromProjBtn').addEventListener('click', function () { openImportProjectModal(current.id); });
+        document.getElementById('loadPresetBtn').addEventListener('click', function () { openLoadPresetModal(current.id); });
+        document.getElementById('savePresetBtn').addEventListener('click', function () { openSavePresetFromProjectModal(current.id); });
+        document.getElementById('resetChecksBtn').addEventListener('click', function () {
+          current.items.forEach(function (i) { i.packed = false; i.returned = false; });
+          saveData();
+          renderProjects(main);
+          toast('출고/회수 체크를 초기화했습니다.');
+        });
+        main.querySelectorAll('[data-pack]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var it = current.items.find(function (i) { return i.gearId === cb.getAttribute('data-pack'); });
+            if (it) { it.packed = cb.checked; saveData(); renderProjects(main); }
+          });
+        });
+        main.querySelectorAll('[data-ret]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            var it = current.items.find(function (i) { return i.gearId === cb.getAttribute('data-ret'); });
+            if (it) { it.returned = cb.checked; saveData(); renderProjects(main); }
+          });
+        });
+        main.querySelectorAll('[data-qty]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            var it = current.items.find(function (i) { return i.gearId === inp.getAttribute('data-qty'); });
+            if (it) { it.qty = Math.max(1, parseInt(inp.value, 10) || 1); saveData(); }
+          });
+        });
+        main.querySelectorAll('[data-rm-item]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var gid = btn.getAttribute('data-rm-item');
+            current.items = current.items.filter(function (i) { return i.gearId !== gid; });
+            saveData();
+            renderProjects(main);
+          });
+        });
+      }
+
+      /* 4. Calendar & Outbound Log */
+      function renderCalendar(main) {
+        var html = ''
+          + '<div class="section-head">'
+          + '  <div><h1 class="section-title">반출 캘린더 & 내역</h1><p class="section-desc">월간 촬영 일정과 렌탈 반납일, 장비별 반출 기록을 확인합니다.</p></div>'
+          + '  <div class="tab-pills">'
+          + '    <button type="button" class="tab-pill' + (state.calendarView === 'month' ? ' active' : '') + '" data-cview="month">월간 캘린더</button>'
+          + '    <button type="button" class="tab-pill' + (state.calendarView === 'log' ? ' active' : '') + '" data-cview="log">장비별 반출 내역</button>'
+          + '  </div>'
+          + '</div>';
+
+        if (state.calendarView === 'month') {
+          var y = state.calYear;
+          var m = state.calMonth;
+          var first = new Date(y, m, 1);
+          var startDay = first.getDay();
+          var daysInMonth = new Date(y, m + 1, 0).getDate();
+          var prevDays = new Date(y, m, 0).getDate();
+          var today = todayStr(0);
+
+          html += '<div class="card">'
+            + '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">'
+            + '    <button type="button" class="btn btn-sm" id="calPrev">◀ 이전 달</button>'
+            + '    <div style="font-size:18px;font-weight:800;">' + y + '년 ' + (m + 1) + '월</div>'
+            + '    <button type="button" class="btn btn-sm" id="calNext">다음 달 ▶</button>'
+            + '  </div>'
+            + '  <div class="cal-grid">'
+            + ['일', '월', '화', '수', '목', '금', '토'].map(function (d) { return '<div class="cal-head">' + d + '</div>'; }).join('');
+
+          var totalCells = Math.ceil((startDay + daysInMonth) / 7) * 7;
+          for (var i = 0; i < totalCells; i++) {
+            var dayNum, cellDate, isOther = false;
+            if (i < startDay) {
+              dayNum = prevDays - startDay + i + 1;
+              var pm = m === 0 ? 12 : m;
+              var py = m === 0 ? y - 1 : y;
+              cellDate = py + '-' + String(pm).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+              isOther = true;
+            } else if (i >= startDay + daysInMonth) {
+              dayNum = i - (startDay + daysInMonth) + 1;
+              var nm = m === 11 ? 1 : m + 2;
+              var ny = m === 11 ? y + 1 : y;
+              cellDate = ny + '-' + String(nm).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+              isOther = true;
+            } else {
+              dayNum = i - startDay + 1;
+              cellDate = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+            }
+
+            html += '<div class="cal-cell' + (isOther ? ' other' : '') + (cellDate === today ? ' today' : '') + '">'
+              + '<div class="cal-day">' + dayNum + '</div>';
+
+            state.data.projects.forEach(function (p) {
+              if (cellDate >= p.startDate && cellDate <= p.endDate) {
+                html += '<div class="cal-pill shoot" data-cal-proj="' + esc(p.id) + '" title="' + esc(p.title) + '">' + esc(p.title) + '</div>';
+              }
+            });
+            state.data.gear.forEach(function (g) {
+              if (g.owner === '렌탈' && g.rentalReturnDate === cellDate) {
+                html += '<div class="cal-pill rental" data-cal-gear="' + esc(g.id) + '" title="반납: ' + esc(g.name) + '">반납: ' + esc(g.name) + '</div>';
+              }
+            });
+            html += '</div>';
+          }
+          html += '</div></div>';
+          main.innerHTML = html;
+
+          document.getElementById('calPrev').addEventListener('click', function () {
+            state.calMonth--;
+            if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+            renderCalendar(main);
+          });
+          document.getElementById('calNext').addEventListener('click', function () {
+            state.calMonth++;
+            if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+            renderCalendar(main);
+          });
+          main.querySelectorAll('[data-cal-proj]').forEach(function (el) {
+            el.addEventListener('click', function () {
+              state.selectedProjectId = el.getAttribute('data-cal-proj');
+              switchTab('projects');
+            });
+          });
+          main.querySelectorAll('[data-cal-gear]').forEach(function (el) {
+            el.addEventListener('click', function () { openGearHistoryModal(el.getAttribute('data-cal-gear')); });
+          });
+        } else {
+          var logs = [];
+          state.data.projects.forEach(function (p) {
+            p.items.forEach(function (it) {
+              var g = state.data.gear.find(function (x) { return x.id === it.gearId; });
+              if (!g) return;
+              logs.push({ date: p.startDate, endDate: p.endDate, project: p, gear: g, item: it });
+            });
+          });
+          logs.sort(function (a, b) { return b.date.localeCompare(a.date); });
+          if (state.logFilterQ) {
+            var q = state.logFilterQ.toLowerCase();
+            logs = logs.filter(function (l) {
+              return (l.gear.name + ' ' + l.gear.serialNumber + ' ' + l.project.title + ' ' + l.project.location).toLowerCase().indexOf(q) !== -1;
+            });
+          }
+
+          html += '<div class="card" style="margin-bottom:14px;">'
+            + '<input type="text" class="input" id="logSearchInput" placeholder="장비명, 시리얼 번호, 프로젝트명, 장소 검색..." value="' + esc(state.logFilterQ) + '" />'
+            + '</div>'
+            + '<div class="table-wrap"><table>'
+            + '<thead><tr><th>반출 기간</th><th>장비</th><th>프로젝트</th><th>장소</th><th>수량</th><th>상태</th></tr></thead><tbody>';
+
+          if (logs.length === 0) {
+            html += '<tr><td colspan="6"><div class="empty-state">표시할 반출 내역이 없습니다.</div></td></tr>';
+          } else {
+            logs.forEach(function (l) {
+              var st = l.item.returned ? '<span class="badge badge-ok">회수 완료</span>'
+                : (l.item.packed ? '<span class="badge badge-warn">반출 중</span>' : '<span class="badge badge-neutral">출고 예정</span>');
+              html += '<tr>'
+                + '<td>' + esc(l.date) + ' ~ ' + esc(l.endDate) + '</td>'
+                + '<td><strong>' + esc(l.gear.name) + '</strong></td>'
+                + '<td>' + esc(l.project.title) + '</td>'
+                + '<td>' + esc(l.project.location || '-') + '</td>'
+                + '<td>' + esc(l.item.qty || 1) + '</td>'
+                + '<td>' + st + '</td>'
+                + '</tr>';
+            });
+          }
+          html += '</tbody></table></div>';
+          main.innerHTML = html;
+
+          document.getElementById('logSearchInput').addEventListener('input', function (e) {
+            state.logFilterQ = e.target.value;
+            renderCalendar(main);
+            var inp = document.getElementById('logSearchInput');
+            inp.focus();
+            inp.setSelectionRange(inp.value.length, inp.value.length);
+          });
+        }
+
+        main.querySelectorAll('[data-cview]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.calendarView = btn.getAttribute('data-cview');
+            renderCalendar(main);
+          });
+        });
+      }
+
+      /* 5. Presets */
+      function renderPresets(main) {
+        var html = ''
+          + '<div class="section-head">'
+          + '  <div><h1 class="section-title">프리셋 관리</h1><p class="section-desc">자주 쓰는 촬영 장비 구성을 저장해 두고 프로젝트에서 한 번에 불러오세요.</p></div>'
+          + '  <button type="button" class="btn btn-primary" id="newPresetBtn">+ 새 프리셋 만들기</button>'
+          + '</div>';
+
+        if (state.data.presets.length === 0) {
+          html += '<div class="card"><div class="empty-state">등록된 프리셋이 없습니다.</div></div>';
+        } else {
+          html += '<div class="grid-2">';
+          state.data.presets.forEach(function (pr) {
+            html += '<div class="card">'
+              + '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;">'
+              + '  <div><h3 style="margin:0;font-size:16px;font-weight:800;">' + esc(pr.name) + '</h3>'
+              + '  <div style="font-size:12px;color:var(--text-muted);margin-top:3px;">' + esc(pr.description || '설명 없음') + '</div></div>'
+              + '  <span class="badge badge-studio">' + pr.items.length + '종</span>'
+              + '</div>'
+              + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;">';
+            pr.items.forEach(function (it) {
+              var g = state.data.gear.find(function (x) { return x.id === it.gearId; });
+              if (g) html += '<span class="badge badge-neutral">' + esc(g.name) + ' × ' + esc(it.qty || 1) + '</span>';
+            });
+            html += '</div>'
+              + '<div style="display:flex;justify-content:flex-end;gap:6px;">'
+              + '  <button type="button" class="btn btn-sm btn-danger" data-del-pr="' + esc(pr.id) + '">삭제</button>'
+              + '</div></div>';
+          });
+          html += '</div>';
+        }
+        main.innerHTML = html;
+
+        document.getElementById('newPresetBtn').addEventListener('click', function () { openNewPresetModal(); });
+        main.querySelectorAll('[data-del-pr]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-del-pr');
+            state.data.presets = state.data.presets.filter(function (x) { return x.id !== id; });
+            saveData();
+            renderPresets(main);
+            toast('프리셋을 삭제했습니다.', 'success');
+          });
+        });
+      }
+
+      /* Modals */
+      function openConfirmModal(title, message, onConfirm) {
+        openModal(
+          title,
+          '<p style="margin:0;font-size:14px;line-height:1.5;">' + esc(message) + '</p>',
+          false,
+          '<button type="button" class="btn" id="cCancelBtn">취소</button>'
+          + '<button type="button" class="btn btn-danger" id="cOkBtn">확인</button>'
+        );
+        document.getElementById('cCancelBtn').addEventListener('click', closeModal);
+        document.getElementById('cOkBtn').addEventListener('click', function () {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      function openGearModal(gearId, opts) {
+        var existing = gearId ? state.data.gear.find(function (g) { return g.id === gearId; }) : null;
+        var returnToProjectId = (opts && opts.returnToProjectId) ? opts.returnToProjectId : null;
+        var g = existing || {
+          name: '', serialNumber: '', photoDataUrl: '', category: CATEGORIES[0],
+          owner: '스튜디오', qty: 1, condition: '정상', memo: '',
+          rentalVendor: '', rentalReturnDate: '', rentalCost: ''
+        };
+        var currentPhoto = g.photoDataUrl || '';
+
+        var html = ''
+          + '<form id="gearForm">'
+          + '  <div class="field" style="margin-bottom:12px;">'
+          + '    <label>장비 사진</label>'
+          + '    <div class="photo-upload-box">'
+          + '      <div id="mPhotoPreviewWrap">' + (currentPhoto ? '<img class="photo-preview" src="' + esc(currentPhoto) + '" alt="미리보기" />' : '<div class="photo-preview">📷</div>') + '</div>'
+          + '      <div style="flex:1;min-width:0;">'
+          + '        <input type="file" id="mGearPhoto" accept="image/*" style="font-size:12px;max-width:100%;" />'
+          + '        <div style="margin-top:6px;"><button type="button" class="btn btn-sm" id="mRemovePhotoBtn">사진 삭제</button></div>'
+          + '      </div>'
+          + '    </div>'
+          + '  </div>'
+          + '  <div class="form-grid cols-2">'
+          + '    <div class="field"><label>장비명 *</label><input type="text" class="input" id="mGearName" required value="' + esc(g.name) + '" /></div>'
+          + '    <div class="field"><label>시리얼 번호 (S/N)</label><input type="text" class="input" id="mGearSN" value="' + esc(g.serialNumber) + '" placeholder="예: SN-FX3-24011" /></div>'
+          + '    <div class="field"><label>카테고리</label><select class="select" id="mGearCat">' + CATEGORIES.map(function (c) { return '<option value="' + c + '"' + (g.category === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'
+          + '    <div class="field"><label>소유 구분</label><select class="select" id="mGearOwner">' + OWNERS.map(function (o) { return '<option value="' + o + '"' + (g.owner === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>'
+          + '    <div class="field"><label>보유 수량</label><input type="number" class="input" id="mGearQty" min="1" value="' + esc(g.qty || 1) + '" /></div>'
+          + '    <div class="field"><label>상태</label><select class="select" id="mGearCond">' + CONDITIONS.map(function (c) { return '<option value="' + c + '"' + (g.condition === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></div>'
+          + '  </div>'
+          + '  <div id="mRentalFields" style="display:' + (g.owner === '렌탈' ? 'grid' : 'none') + ';margin-top:12px;" class="form-grid cols-2">'
+          + '    <div class="field"><label>대여처</label><input type="text" class="input" id="mRentalVendor" value="' + esc(g.rentalVendor) + '" /></div>'
+          + '    <div class="field"><label>반납 예정일</label><input type="date" class="input" id="mRentalReturn" value="' + esc(g.rentalReturnDate) + '" /></div>'
+          + '    <div class="field"><label>대여 비용</label><input type="text" class="input" id="mRentalCost" value="' + esc(g.rentalCost) + '" placeholder="예: 110,000원" /></div>'
+          + '  </div>'
+          + '  <div class="field" style="margin-top:12px;"><label>메모</label><textarea class="textarea" id="mGearMemo" rows="2">' + esc(g.memo) + '</textarea></div>'
+          + '</form>';
+
+        openModal(
+          existing ? '장비 정보 수정' : '새 장비 등록',
+          html,
+          false,
+          '<button type="button" class="btn" id="mGearCancel">취소</button>'
+          + '<button type="submit" form="gearForm" class="btn btn-primary">' + (returnToProjectId ? '등록 및 패킹 추가' : '저장') + '</button>'
+        );
+
+        document.getElementById('mGearCancel').addEventListener('click', function () {
+          closeModal();
+          if (returnToProjectId) openAddGearModal(returnToProjectId);
+        });
+        document.getElementById('mGearOwner').addEventListener('change', function (e) {
+          document.getElementById('mRentalFields').style.display = e.target.value === '렌탈' ? 'grid' : 'none';
+        });
+        document.getElementById('mGearPhoto').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          compressImage(file, function (dataUrl) {
+            currentPhoto = dataUrl;
+            document.getElementById('mPhotoPreviewWrap').innerHTML = '<img class="photo-preview" src="' + esc(currentPhoto) + '" alt="미리보기" />';
+          });
+        });
+        document.getElementById('mRemovePhotoBtn').addEventListener('click', function () {
+          currentPhoto = '';
+          document.getElementById('mGearPhoto').value = '';
+          document.getElementById('mPhotoPreviewWrap').innerHTML = '<div class="photo-preview">📷</div>';
+        });
+
+        document.getElementById('gearForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var owner = document.getElementById('mGearOwner').value;
+          var obj = {
+            id: existing ? existing.id : uid('g'),
+            name: document.getElementById('mGearName').value.trim(),
+            serialNumber: document.getElementById('mGearSN').value.trim(),
+            photoDataUrl: currentPhoto,
+            category: document.getElementById('mGearCat').value,
+            owner: owner,
+            qty: Math.max(1, parseInt(document.getElementById('mGearQty').value, 10) || 1),
+            condition: document.getElementById('mGearCond').value,
+            memo: document.getElementById('mGearMemo').value.trim(),
+            rentalVendor: owner === '렌탈' ? document.getElementById('mRentalVendor').value.trim() : '',
+            rentalReturnDate: owner === '렌탈' ? document.getElementById('mRentalReturn').value : '',
+            rentalCost: owner === '렌탈' ? document.getElementById('mRentalCost').value.trim() : ''
+          };
+          if (!obj.name) return;
+
+          if (existing) {
+            var idx = state.data.gear.findIndex(function (x) { return x.id === existing.id; });
+            state.data.gear[idx] = obj;
+            toast('장비 정보를 수정했습니다.', 'success');
+          } else {
+            state.data.gear.unshift(obj);
+            if (returnToProjectId) {
+              var targetProj = state.data.projects.find(function (x) { return x.id === returnToProjectId; });
+              if (targetProj && !targetProj.items.some(function (i) { return i.gearId === obj.id; })) {
+                targetProj.items.push({ gearId: obj.id, qty: 1, packed: false, returned: false });
+              }
+              toast('새 장비를 등록하고 패킹 리스트에 추가했습니다.', 'success');
+            } else {
+              toast('새 장비를 등록했습니다.', 'success');
+            }
+          }
+          saveData();
+          closeModal();
+          render();
+          if (returnToProjectId) {
+            openAddGearModal(returnToProjectId);
+          }
+        });
+      }
+
+      function openGearHistoryModal(gearId) {
+        var g = state.data.gear.find(function (x) { return x.id === gearId; });
+        if (!g) return;
+        var history = [];
+        state.data.projects.forEach(function (p) {
+          var it = p.items.find(function (i) { return i.gearId === gearId; });
+          if (it) history.push({ project: p, item: it });
+        });
+        history.sort(function (a, b) { return b.project.startDate.localeCompare(a.project.startDate); });
+
+        var html = '<div class="gear-cell" style="margin-bottom:16px;">' + gearThumb(g)
+          + '<div><div style="font-weight:800;font-size:16px;">' + esc(g.name) + '</div>'
+          + '<div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">' + ownerBadge(g.owner) + condBadge(g.condition)
+          + (g.serialNumber ? '<span class="sn-tag">S/N ' + esc(g.serialNumber) + '</span>' : '') + '</div></div></div>'
+          + '<div style="font-size:13px;font-weight:700;margin-bottom:8px;">반출 이력 (' + history.length + '건)</div>';
+
+        if (history.length === 0) {
+          html += '<div class="empty-state">아직 반출된 프로젝트 기록이 없습니다.</div>';
+        } else {
+          html += '<div class="list-stack">';
+          history.forEach(function (h) {
+            var st = h.item.returned ? '<span class="badge badge-ok">회수 완료</span>'
+              : (h.item.packed ? '<span class="badge badge-warn">반출 중</span>' : '<span class="badge badge-neutral">출고 예정</span>');
+            html += '<div class="list-row"><div><div style="font-weight:700;">' + esc(h.project.title) + '</div>'
+              + '<div style="font-size:12px;color:var(--text-muted);">' + esc(h.project.startDate) + ' ~ ' + esc(h.project.endDate) + ' · ' + esc(h.project.location || '장소 미지정') + ' · 수량 ' + esc(h.item.qty || 1) + '</div></div>' + st + '</div>';
+          });
+          html += '</div>';
+        }
+        openModal('장비 상세 & 반출 이력', html, false, '<button type="button" class="btn btn-primary" id="histCloseBtn">닫기</button>');
+        document.getElementById('histCloseBtn').addEventListener('click', closeModal);
+      }
+
+      function openProjectModal(projectId) {
+        var existing = projectId ? state.data.projects.find(function (p) { return p.id === projectId; }) : null;
+        var p = existing || { title: '', location: LOCATIONS[0], startDate: todayStr(0), endDate: todayStr(0), manager: '', memo: '' };
+        var isCustomLoc = p.location && LOCATIONS.indexOf(p.location) === -1;
+
+        var html = '<form id="projForm">'
+          + '<div class="form-grid cols-2">'
+          + '  <div class="field" style="grid-column:1 / -1;"><label>촬영 프로젝트명 *</label><input type="text" class="input" id="mProjTitle" required value="' + esc(p.title) + '" /></div>'
+          + '  <div class="field"><label>시작일</label><input type="date" class="input" id="mProjStart" value="' + esc(p.startDate) + '" required /></div>'
+          + '  <div class="field"><label>종료일</label><input type="date" class="input" id="mProjEnd" value="' + esc(p.endDate) + '" required /></div>'
+          + '  <div class="field"><label>촬영 장소</label>'
+          + '    <select class="select" id="mProjLocSelect">'
+          + LOCATIONS.map(function (loc) { return '<option value="' + esc(loc) + '"' + (!isCustomLoc && p.location === loc ? ' selected' : '') + '>' + esc(loc) + '</option>'; }).join('')
+          + '      <option value="__custom__"' + (isCustomLoc ? ' selected' : '') + '>직접 입력</option>'
+          + '    </select>'
+          + '    <input type="text" class="input" id="mProjLocCustom" placeholder="촬영 장소를 입력하세요" value="' + esc(isCustomLoc ? p.location : '') + '" style="margin-top:6px;display:' + (isCustomLoc ? 'block' : 'none') + ';" />'
+          + '  </div>'
+          + '  <div class="field"><label>담당자</label><input type="text" class="input" id="mProjMgr" value="' + esc(p.manager) + '" /></div>'
+          + '</div>'
+          + '<div class="field" style="margin-top:12px;"><label>메모</label><textarea class="textarea" id="mProjMemo" rows="2">' + esc(p.memo) + '</textarea></div>'
+          + '</form>';
+
+        openModal(
+          existing ? '촬영 프로젝트 수정' : '새 촬영 프로젝트 등록',
+          html,
+          false,
+          '<button type="button" class="btn" id="mProjCancel">취소</button>'
+          + '<button type="submit" form="projForm" class="btn btn-primary">저장</button>'
+        );
+
+        document.getElementById('mProjCancel').addEventListener('click', closeModal);
+        document.getElementById('mProjLocSelect').addEventListener('change', function (e) {
+          var customInput = document.getElementById('mProjLocCustom');
+          if (e.target.value === '__custom__') {
+            customInput.style.display = 'block';
+            customInput.focus();
+          } else {
+            customInput.style.display = 'none';
+          }
+        });
+
+        document.getElementById('projForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var selLoc = document.getElementById('mProjLocSelect').value;
+          var finalLoc = selLoc === '__custom__' ? document.getElementById('mProjLocCustom').value.trim() : selLoc;
+          var start = document.getElementById('mProjStart').value;
+          var end = document.getElementById('mProjEnd').value;
+          if (end < start) end = start;
+
+          var obj = {
+            id: existing ? existing.id : uid('p'),
+            title: document.getElementById('mProjTitle').value.trim(),
+            location: finalLoc,
+            startDate: start,
+            endDate: end,
+            manager: document.getElementById('mProjMgr').value.trim(),
+            memo: document.getElementById('mProjMemo').value.trim(),
+            items: existing ? existing.items : []
+          };
+          if (!obj.title) return;
+
+          if (existing) {
+            var idx = state.data.projects.findIndex(function (x) { return x.id === existing.id; });
+            state.data.projects[idx] = obj;
+            toast('프로젝트를 수정했습니다.', 'success');
+          } else {
+            state.data.projects.unshift(obj);
+            state.selectedProjectId = obj.id;
+            state.activeTab = 'projects';
+            toast('새 촬영 프로젝트를 등록했습니다.', 'success');
+          }
+          saveData();
+          closeModal();
+          render();
+        });
+      }
+
+      function openAddGearModal(projectId) {
+        var p = state.data.projects.find(function (x) { return x.id === projectId; });
+        if (!p) return;
+        var html = '<div style="display:flex;gap:8px;margin-bottom:12px;align-items:center;">'
+          + '<input type="text" class="input" id="mAddSearch" placeholder="장비명, 카테고리, 소유 구분 검색..." style="flex:1;" />'
+          + '<button type="button" class="btn btn-primary btn-sm" id="mQuickNewGearBtn" style="white-space:nowrap;">+ 새 장비 등록</button>'
+          + '</div>'
+          + '<div class="list-stack" id="mAddList" style="max-height:52vh;overflow-y:auto;"></div>';
+        openModal('"' + p.title + '"에 장비 추가', html, true);
+
+        document.getElementById('mQuickNewGearBtn').addEventListener('click', function () {
+          openGearModal(null, { returnToProjectId: projectId });
+        });
+
+        function draw(q) {
+          var ql = (q || '').toLowerCase();
+          var list = state.data.gear.filter(function (g) {
+            if (!ql) return true;
+            return (g.name + ' ' + g.serialNumber + ' ' + g.category + ' ' + g.owner).toLowerCase().indexOf(ql) !== -1;
+          });
+          var box = document.getElementById('mAddList');
+          if (list.length === 0) {
+            box.innerHTML = '<div class="empty-state">검색 결과가 없습니다. 우측 상단 <strong>+ 새 장비 등록</strong>으로 바로 추가하세요.</div>';
+            return;
+          }
+          box.innerHTML = list.map(function (g) {
+            var already = p.items.some(function (i) { return i.gearId === g.id; });
+            return '<div class="list-row">'
+              + '<div class="gear-cell">' + gearThumb(g)
+              + '<div><div style="font-weight:700;">' + esc(g.name) + '</div>'
+              + '<div style="font-size:12px;color:var(--text-muted);">' + esc(g.category) + ' · ' + ownerBadge(g.owner) + '</div></div></div>'
+              + (already
+                ? '<span class="badge badge-ok">담김</span>'
+                : '<button type="button" class="btn btn-sm btn-primary" data-pick-gear="' + esc(g.id) + '">추가</button>')
+              + '</div>';
+          }).join('');
+          box.querySelectorAll('[data-pick-gear]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              p.items.push({ gearId: btn.getAttribute('data-pick-gear'), qty: 1, packed: false, returned: false });
+              saveData();
+              draw(document.getElementById('mAddSearch').value);
+              render();
+            });
+          });
+        }
+
+        draw('');
+        document.getElementById('mAddSearch').addEventListener('input', function (e) { draw(e.target.value); });
+      }
+
+      function openImportProjectModal(projectId) {
+        var target = state.data.projects.find(function (p) { return p.id === projectId; });
+        var others = state.data.projects.filter(function (p) { return p.id !== projectId; });
+        if (!target) return;
+        if (others.length === 0) {
+          toast('가져올 다른 촬영 프로젝트가 없습니다.', 'error');
+          return;
+        }
+        var html = '<div class="field" style="margin-bottom:12px;"><label>가져올 프로젝트 선택</label>'
+          + '<select class="select" id="mImpProjSel">'
+          + others.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.title) + ' (' + o.items.length + '종)</option>'; }).join('')
+          + '</select></div>'
+          + '<div class="field"><label>가져오기 방식</label>'
+          + '<select class="select" id="mImpMode">'
+          + '<option value="merge">기존 목록에 추가 (중복 장비 제외)</option>'
+          + '<option value="replace">기존 목록 교체 (덮어쓰기)</option>'
+          + '</select></div>';
+        openModal(
+          '이전 프로젝트에서 가져오기',
+          html,
+          false,
+          '<button type="button" class="btn" id="mImpCancel">취소</button>'
+          + '<button type="button" class="btn btn-primary" id="mImpApply">가져오기</button>'
+        );
+        document.getElementById('mImpCancel').addEventListener('click', closeModal);
+        document.getElementById('mImpApply').addEventListener('click', function () {
+          var srcId = document.getElementById('mImpProjSel').value;
+          var mode = document.getElementById('mImpMode').value;
+          var src = state.data.projects.find(function (p) { return p.id === srcId; });
+          if (!src) return;
+          if (mode === 'replace') {
+            target.items = src.items.map(function (i) { return { gearId: i.gearId, qty: i.qty || 1, packed: false, returned: false }; });
+          } else {
+            src.items.forEach(function (i) {
+              if (!target.items.some(function (t) { return t.gearId === i.gearId; })) {
+                target.items.push({ gearId: i.gearId, qty: i.qty || 1, packed: false, returned: false });
+              }
+            });
+          }
+          saveData();
+          closeModal();
+          render();
+          toast('"' + src.title + '" 장비를 가져왔습니다.', 'success');
+        });
+      }
+
+      function openLoadPresetModal(projectId) {
+        var target = state.data.projects.find(function (p) { return p.id === projectId; });
+        if (!target) return;
+        if (state.data.presets.length === 0) {
+          toast('저장된 프리셋이 없습니다.', 'error');
+          return;
+        }
+        var html = '<div class="field" style="margin-bottom:12px;"><label>적용할 프리셋</label>'
+          + '<select class="select" id="mPreSel">'
+          + state.data.presets.map(function (pr) { return '<option value="' + esc(pr.id) + '">' + esc(pr.name) + ' (' + pr.items.length + '종)</option>'; }).join('')
+          + '</select></div>'
+          + '<div class="field"><label>적용 방식</label>'
+          + '<select class="select" id="mPreMode">'
+          + '<option value="merge">기존 목록에 추가 (중복 제외)</option>'
+          + '<option value="replace">기존 목록 교체 (덮어쓰기)</option>'
+          + '</select></div>';
+        openModal(
+          '프리셋 불러오기',
+          html,
+          false,
+          '<button type="button" class="btn" id="mPreCancel">취소</button>'
+          + '<button type="button" class="btn btn-primary" id="mPreApply">적용</button>'
+        );
+        document.getElementById('mPreCancel').addEventListener('click', closeModal);
+        document.getElementById('mPreApply').addEventListener('click', function () {
+          var pr = state.data.presets.find(function (x) { return x.id === document.getElementById('mPreSel').value; });
+          var mode = document.getElementById('mPreMode').value;
+          if (!pr) return;
+          if (mode === 'replace') {
+            target.items = pr.items.map(function (i) { return { gearId: i.gearId, qty: i.qty || 1, packed: false, returned: false }; });
+          } else {
+            pr.items.forEach(function (i) {
+              if (!target.items.some(function (t) { return t.gearId === i.gearId; })) {
+                target.items.push({ gearId: i.gearId, qty: i.qty || 1, packed: false, returned: false });
+              }
+            });
+          }
+          saveData();
+          closeModal();
+          render();
+          toast('"' + pr.name + '" 프리셋을 적용했습니다.', 'success');
+        });
+      }
+
+      function openSavePresetFromProjectModal(projectId) {
+        var proj = state.data.projects.find(function (p) { return p.id === projectId; });
+        if (!proj || proj.items.length === 0) {
+          toast('먼저 프로젝트에 장비를 추가해주세요.', 'error');
+          return;
+        }
+        var html = '<form id="savePreForm">'
+          + '<div class="field" style="margin-bottom:12px;"><label>프리셋 이름 *</label><input type="text" class="input" id="mSavePreName" required value="' + esc(proj.title + ' 프리셋') + '" /></div>'
+          + '<div class="field"><label>설명</label><input type="text" class="input" id="mSavePreDesc" placeholder="예: 오디세이 홀 기본 라이브 구성" /></div>'
+          + '</form>';
+        openModal(
+          '현재 구성을 프리셋으로 저장',
+          html,
+          false,
+          '<button type="button" class="btn" id="mSavePreCancel">취소</button>'
+          + '<button type="submit" form="savePreForm" class="btn btn-primary">저장</button>'
+        );
+        document.getElementById('mSavePreCancel').addEventListener('click', closeModal);
+        document.getElementById('savePreForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('mSavePreName').value.trim();
+          if (!name) return;
+          state.data.presets.unshift({
+            id: uid('pr'),
+            name: name,
+            description: document.getElementById('mSavePreDesc').value.trim(),
+            items: proj.items.map(function (i) { return { gearId: i.gearId, qty: i.qty || 1 }; })
+          });
+          saveData();
+          closeModal();
+          toast('프리셋으로 저장했습니다.', 'success');
+        });
+      }
+
+      function openNewPresetModal() {
+        var html = '<form id="newPreForm">'
+          + '<div class="field" style="margin-bottom:12px;"><label>프리셋 이름 *</label><input type="text" class="input" id="mNPName" required /></div>'
+          + '<div class="field" style="margin-bottom:12px;"><label>설명</label><input type="text" class="input" id="mNPDesc" /></div>'
+          + '<div class="field"><label>포함할 장비 선택</label><div class="list-stack" style="max-height:40vh;overflow-y:auto;">'
+          + state.data.gear.map(function (g) {
+            return '<label class="list-row" style="cursor:pointer;"><span>' + esc(g.name) + ' ' + ownerBadge(g.owner) + '</span><input type="checkbox" class="check-box" name="npGear" value="' + esc(g.id) + '" /></label>';
+          }).join('')
+          + '</div></div></form>';
+        openModal(
+          '새 프리셋 만들기',
+          html,
+          false,
+          '<button type="button" class="btn" id="mNPCancel">취소</button>'
+          + '<button type="submit" form="newPreForm" class="btn btn-primary">저장</button>'
+        );
+        document.getElementById('mNPCancel').addEventListener('click', closeModal);
+        document.getElementById('newPreForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = document.getElementById('mNPName').value.trim();
+          var items = [];
+          document.querySelectorAll('input[name="npGear"]:checked').forEach(function (cb) {
+            items.push({ gearId: cb.value, qty: 1 });
+          });
+          if (!name) return;
+          state.data.presets.unshift({
+            id: uid('pr'),
+            name: name,
+            description: document.getElementById('mNPDesc').value.trim(),
+            items: items
+          });
+          saveData();
+          closeModal();
+          render();
+          toast('새 프리셋을 만들었습니다.', 'success');
+        });
+      }
+
+      /* Backup & Restore */
+      function exportBackup() {
+        var blob = new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'studio-nangman-gear-backup-' + todayStr(0) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        toast('JSON 백업 파일을 저장했습니다.', 'success');
+      }
+
+      function triggerImport() {
+        var inp = document.getElementById('importJsonInput');
+        inp.value = '';
+        inp.click();
+      }
+
+      /* Boot */
+      document.addEventListener('DOMContentLoaded', function () {
+        try {
+          document.getElementById('openDrawerBtn').addEventListener('click', openDrawer);
+          document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+          document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+          document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+          document.getElementById('modalBackdrop').addEventListener('click', function (e) {
+            if (e.target.id === 'modalBackdrop') closeModal();
+          });
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { closeDrawer(); closeModal(); }
+          });
+
+          document.querySelectorAll('#drawerNav .nav-item').forEach(function (btn) {
+            btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+          });
+
+          document.querySelectorAll('[data-go-dashboard="true"]').forEach(function (el) {
+            el.addEventListener('click', function () { switchTab('dashboard'); });
+          });
+
+          document.getElementById('exportJsonBtn').addEventListener('click', exportBackup);
+          document.getElementById('drawerExportBtn').addEventListener('click', exportBackup);
+          document.getElementById('syncStatusBadge').addEventListener('click', openSheetSyncModal);
+          document.getElementById('drawerSyncBtn').addEventListener('click', function () {
+            closeDrawer();
+            openSheetSyncModal();
+          });
+          document.getElementById('importJsonBtn').addEventListener('click', triggerImport);
+          document.getElementById('drawerImportBtn').addEventListener('click', triggerImport);
+          document.getElementById('printBtn').addEventListener('click', function () { window.print(); });
+
+          document.getElementById('importJsonInput').addEventListener('change', function (e) {
+            var file = e.target.files && e.target.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              try {
+                var parsed = JSON.parse(ev.target.result);
+                if (!parsed || !Array.isArray(parsed.gear) || !Array.isArray(parsed.projects)) {
+                  throw new Error('올바른 백업 파일 형식이 아닙니다.');
+                }
+                if (!Array.isArray(parsed.presets)) parsed.presets = [];
+                state.data = parsed;
+                state.selectedProjectId = parsed.projects.length ? parsed.projects[0].id : null;
+                saveData();
+                render();
+                toast('백업 데이터를 불러왔습니다.', 'success');
+              } catch (err) {
+                toast(err.message, 'error');
+              }
+            };
+            reader.readAsText(file);
+          });
+
+          document.getElementById('resetSampleBtn').addEventListener('click', function () {
+            openConfirmModal('샘플 데이터 초기화', '현재 저장된 데이터를 샘플 데이터로 덮어쓰시겠습니까?', function () {
+              state.data = defaultData();
+              state.selectedProjectId = state.data.projects[0].id;
+              saveData();
+              closeDrawer();
+              render();
+              toast('샘플 데이터로 초기화했습니다.', 'success');
+            });
+          });
+
+          loadData();
+          loadGasUrl();
+          updateBadges();
+          render();
+          if (state.cloud.url) {
+            pullFromSheet(false);
+          }
+        } catch (err) {
+          showErrorBanner(err.message);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
